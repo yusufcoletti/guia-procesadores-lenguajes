@@ -49,7 +49,7 @@ const borr = (id, d) => { const r = S.r[id] = S.r[id] || {}; r.d = d; r.m = Date
 const est = id => S.r[id] && S.r[id].e >= 0 ? S.r[id].e : -1;
 const secs = p => PL.TEORIA.filter(t => t.parte === p).flatMap(t => t.sec.map((_, i) => t.id + "-" + (i + 1)));
 const pct = b => { const ids = BLO[b]; return Math.round(100 * ids.filter(i => est(i) === 2).length / ids.length); };
-function marcador() { for (const b in BLO) $("#m-" + b).textContent = pct(b) + " %"; barra(); }
+function marcador() { for (const b in BLO) $("#m-" + b).textContent = pct(b) + " %"; const f = proximo(), d = dias(f); $("#m-d").innerHTML = !f ? "" : d ? `Examen en <strong>${d} ${d === 1 ? "día" : "días"}</strong>` : "<strong>Examen hoy</strong>"; barra(); }
 
 /* ================= Piezas ================= */
 const cod = (t, n = "", w = "") => `<div class="cw ${w}"><div class="cwh"><span>${esc(n)}</span><button type="button" class="copy">Copiar</button></div><pre>${esc(t)}</pre></div>`;
@@ -95,26 +95,49 @@ const PROMPT = "Eres profesor de Procesadores de Lenguajes (UGR) y corriges un e
 /* ================= Inicio ================= */
 const EX = [["pr", "Examen de prácticas"], ["p1", "Teoría, parte 1 (temas 1 a 6)"], ["p2", "Teoría, parte 2 (temas 7 a 12)"]];
 const dias = f => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(f || ""); if (!m) return null; const h = new Date(); return Math.round((new Date(+m[1], m[2] - 1, +m[3]) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5); };
+const fecha = b => S.g.fechas[b] ?? EXAMEN; // la del examen, salvo que se haya cambiado
+const larga = f => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(f); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "") : ""; };
+const proximo = () => EX.map(([b]) => fecha(b)).filter(f => dias(f) !== null && dias(f) >= 0).sort()[0];
+const cuenta = () => { const f = proximo(), d = dias(f); return !f ? "" : `<div class="count"><span class="n">${d > 1 ? d : d === 1 ? "1" : "Hoy"}</span><span class="u">${d > 1 ? "días para el examen" : d === 1 ? "día para el examen" : "es el examen"}</span></div><p class="small" style="color:#ecd6c9;margin:0 0 4px">${larga(f).replace(/^./, c => c.toUpperCase())}${f === EXAMEN ? `, a las ${HORA}` : ""}</p>`; };
 const txtDias = f => { const d = dias(f); return d === null ? "sin fecha" : d > 1 ? d + " días" : d === 1 ? "mañana" : d === 0 ? "hoy" : "pasado"; };
-const PLAN = [["a1", "Lee la chuleta y haz una sesión de hoy completa para ver cómo vas"], ["a2", "Taller: los cuatro retos básicos en modo guiado"], ["a3", "Escribe de memoria, con huecos, todo lo de P4 (tabla de símbolos)"], ["a4", "Parte 1: tabla LL(1) y tabla SLR sin mirar, dos gramáticas de cada"], ["a5", "Parte 1: las 11 preguntas que ya han caído"], ["a6", "Taller: retos medios en modo examen, y compruébalos con make en WSL"], ["a7", "Parte 2: cuartetos hasta el nivel medio y dos ejercicios de YACC"], ["a8", "Parte 2: las 18 preguntas que ya han caído"], ["a9", "Un simulacro de cada examen, con papel y sin apuntes"], ["a10", "Retos difíciles: for, break y el operador de listas nuevo"]];
+// Plan hasta el examen: [clave, ultimo dia del bloque, dias, tarea, enlace]
+const EXAMEN = "2027-01-12", HORA = "16:00";
+const PLAN = [
+  ["b1", "2026-12-27", "Vie 25 a dom 27", "Taller: los cuatro retos básicos en modo guiado, y la tabla de símbolos con huecos", "taller"],
+  ["b2", "2026-12-28", "Lun 28", "Temas 1 y 2: tablas de tokens y patrones LEX", "t2"],
+  ["b3", "2026-12-29", "Mar 29", "Tema 4: tres tablas LL(1) sin mirar, con su traza", "t4"],
+  ["b4", "2026-12-30", "Mié 30", "Temas 3, 5 y 6: dos tablas SLR, una LALR y los conflictos de precedencia", "t6"],
+  ["b5", "2026-12-31", "Jue 31", "Día corto: las 11 preguntas de la parte 1 que ya han caído", "preguntas"],
+  ["b6", "2027-01-02", "Sáb 2", "Simulacro de la parte 1, repaso de los fallos y producciones de error", "simulacro"],
+  ["b7", "2027-01-03", "Dom 3", "Tema 7: atributos y cuatro ejercicios de YACC", "t7"],
+  ["b8", "2027-01-04", "Lun 4", "Tema 8: cuartetos y tercetos hasta el nivel medio, y código P", "t8"],
+  ["b9", "2027-01-05", "Mar 5", "Temas 9 y 10: registros de activación, paso de parámetros e intérpretes", "t9"],
+  ["b10", "2027-01-07", "Jue 7", "Temas 11 y 12: bloques básicos, flujo de datos y lazos", "t11"],
+  ["b11", "2027-01-08", "Vie 8", "Las 18 preguntas de la parte 2 que ya han caído y su simulacro", "simulacro"],
+  ["b12", "2027-01-09", "Sáb 9", "Taller: retos medios en modo examen, compilados con make en WSL", "taller"],
+  ["b13", "2027-01-10", "Dom 10", "Taller: for, break y el operador de listas; después, simulacro de prácticas", "taller"],
+  ["b14", "2027-01-11", "Lun 11", "Otro simulacro de lo que peor lleves y todo lo marcado «para repasar»", "simulacro"],
+  ["b15", "2027-01-12", "Mar 12", "Por la mañana, solo la chuleta. Examen a las 16:00", "chuleta"]];
 function sesion() { // seis ejercicios: lo que ha caido y lo que va peor, primero
   const hoy = new Date().toDateString(); let s = [...hoy].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const az = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
   const f = id => { const e = est(id), o = IDX[id]; return (e === 0 ? 0 : e === 1 ? 1 : e === -1 ? 2 : 9) + (o.x.c ? -.6 : 0) + (o.x.niv || 1) * .4 + az() * 1.2; };
   const saca = (b, t, n) => BLO[b].filter(i => t.includes(IDX[i].tipo)).map(i => [f(i), i]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
   return [...saca("pr", ["memo"], 1), ...saca("pr", ["reto"], 1), ...saca("p1", ["preg"], 1), ...saca("p1", ["tokens", "ll", "lr", "lex", "prec"], 1), ...saca("p2", ["preg"], 1), ...saca("p2", ["tac", "yacc", "blq", "pila", "param"], 1)];
 }
+const hoyPlan = () => (PLAN.find(([, f]) => dias(f) >= 0) || [])[0]; // bloque del plan que toca hoy
 const V = {};
 V.inicio = () => {
   main.innerHTML = `<div class="hero"><div class="wrap heroGrid"><div>
    <h1>Teoría y prácticas de PL</h1><p class="lead">Escribe y cambia código de vuestras prácticas, corrige los problemas de cada tema al momento y ensaya los dos exámenes con tiempo.</p>
-   <div class="cual">${EX.map(([b, t]) => `<label>${t.replace(/ \(.*/, "")}<input type="date" id="f-${b}" value="${esc(S.g.fechas[b] || "")}"><b id="fd-${b}">${txtDias(S.g.fechas[b])}</b></label>`).join("")}</div>
+   <div id="cuenta">${cuenta()}</div>
+   <details class="fechas"><summary>Cambiar las fechas</summary><div class="cual">${EX.map(([b, t]) => `<label>${t.replace(/ \(.*/, "")}<input type="date" id="f-${b}" value="${esc(fecha(b))}"><b id="fd-${b}">${txtDias(fecha(b))}</b></label>`).join("")}</div></details>
    <div class="row" style="margin-top:16px"><a class="btn" href="#${sesion()[0]}">Empezar la sesión de hoy</a><a class="btn ghost" href="#taller">Ir al taller de código</a></div></div>
    <div class="board"><h3 style="margin:0;color:#fff">Tu progreso</h3>${EX.map(([b, t]) => { const l = b === "pr" ? null : secs(b === "p1" ? 1 : 2), r = l && l.filter(x => S.g.leido[x]).length, n = BLO[b].filter(i => est(i) === 2).length;
      return `<a class="trow" href="#${b === "pr" ? "taller" : b === "p1" ? "parte1" : "parte2"}"><span class="t">${t}</span><span class="pct">${pct(b)} %</span>${l ? `<span class="meter"><i style="width:${100 * r / l.length}%"></i></span>` : ""}<span class="meter okb"><i style="width:${pct(b)}%"></i></span><span class="s">${n} de ${BLO[b].length} ejercicios dominados${l ? ` · ${r} de ${l.length} apartados leídos` : ""}</span></a>`; }).join("")}<p class="small" style="margin:0;color:#ecd6c9">Barra clara: teoría leída. Barra verde: ejercicios dominados.</p></div></div></div>
   <div class="wrap stack-y" style="margin-top:28px"><div class="g2"><div class="card"><h3>Sesión de hoy</h3><p class="muted small">Seis ejercicios elegidos entre lo que ya ha caído y lo que peor llevas. Cambia cada día.</p>${lista(sesion()).replace('class="lista"', 'class="lista" style="grid-template-columns:minmax(0,1fr);margin-bottom:0"')}</div>
-   <div class="card"><h3>Orden recomendado</h3><p class="muted small">Primero lo que más se repite. Se guarda solo.</p>${PLAN.map(([k, t]) => `<label class="check${S.g.plan[k] ? " done" : ""}"><input type="checkbox" id="pl-${k}" ${S.g.plan[k] ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
+   <div class="card"><h3>Plan hasta el examen</h3><p class="muted small">Con el 1 y el 6 de enero libres. Marca cada bloque al terminarlo.</p>${PLAN.map(([k, f, d, t, h]) => `<div class="dia${k === hoyPlan() ? " hoy" : ""}"><label class="check${S.g.plan[k] ? " done" : ""}"><input type="checkbox" id="pl-${k}" ${S.g.plan[k] ? "checked" : ""}><span><b>${d}</b> · ${t}</span></label><a href="#${h}">Ir</a></div>`).join("")}</div></div>
    <div class="grid">${[["taller", "Taller de código", `${PL.RETOS.length} cambios sobre vuestra P5 y ${PL.MEMO.length} trozos para escribir de memoria`], ["traductor", "Traductor en vivo", "Vuestro analizador en el navegador: tokens, pila, tabla de símbolos y código C"], ["profesor", "Caza el error", `${PL.PROFE.cambios.length} errores como los que mete el profesor en la defensa`], ["preguntas", "Preguntas", `${PL.PREG.length} de desarrollo, ${PL.PREG.filter(p => p.c).length} de ellas ya han caído`], ["problemas", "Problemas", "Tokens, LEX, LL(1), LR, YACC, cuartetos, memoria y bloques"], ["simulacro", "Simulacro", "Un examen de cada tipo, con tiempo"]].map(([h, t, d]) => `<a class="card" style="text-decoration:none;color:inherit" href="#${h}"><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></a>`).join("")}</div></div>`;
-  EX.forEach(([b]) => $("#f-" + b).addEventListener("change", e => { S.g.fechas[b] = e.target.value; $("#fd-" + b).textContent = txtDias(e.target.value); guardaG(); }));
+  EX.forEach(([b]) => $("#f-" + b).addEventListener("change", e => { S.g.fechas[b] = e.target.value; $("#fd-" + b).textContent = txtDias(e.target.value); $("#cuenta").innerHTML = cuenta(); guardaG(); }));
   PLAN.forEach(([k]) => $("#pl-" + k).addEventListener("change", e => { S.g.plan[k] = e.target.checked; e.target.parentNode.classList.toggle("done", e.target.checked); guardaG(); }));
 };
 
