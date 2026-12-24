@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de Procesadores de Lenguajes</title>
+<meta name="claude:search" content="Guía interactiva para preparar los exámenes de teoría y de prácticas de Procesadores de Lenguajes. Incluye un taller de código con cambios reales sobre un traductor en flex y bison, ese traductor funcionando en el navegador, teoría de 12 temas, preguntas de desarrollo, problemas que se corrigen solos (tokens, LL(1), LR, YACC, cuartetos, memoria, bloques básicos) y simulacros con tiempo. Tonos de tierra, como un cuaderno de repaso.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#52231a">
+<link rel="stylesheet" href="styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="bar1">
+   <div class="brand"><a class="volver" href="https://yusufcoletti.github.io/guias/">← Guías de estudio</a>Procesadores de Lenguajes · <b>teoría y prácticas</b></div>
+   <div class="mini"><span>Prácticas <strong id="m-pr">0 %</strong></span><span>Parte 1 <strong id="m-p1">0 %</strong></span><span>Parte 2 <strong id="m-p2">0 %</strong></span></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Secciones">
+   <a href="#inicio">Inicio</a><a href="#taller">Taller de código</a><a href="#traductor">Traductor</a><a href="#profesor">Caza el error</a><a href="#parte1">Parte 1</a><a href="#parte2">Parte 2</a><a href="#preguntas">Preguntas</a><a href="#problemas">Problemas</a><a href="#simulacro">Simulacro</a><a href="#chuleta">Chuleta</a>
+  </nav>
+ </div>
+</header>
+<main id="main"><div class="wrap pg"><h2>Guía de Procesadores de Lenguajes</h2><p class="lead">Cargando la guía…</p></div></main>
+<div id="sim" role="status"><div class="wrap"><span>Simulacro <b id="sim-t">0:00</b></span><span id="sim-n"></span><a class="btn sm" href="#simulacro">Ver el examen</a></div></div>
+<footer><div class="wrap"><p id="estado">Tu progreso se guarda en este navegador.</p><p>Hecha con vuestras prácticas, las diapositivas de los temas 1 a 12, las relaciones de problemas y el recopilatorio de preguntas. El reparto de los simulacros es una estimación, no un examen oficial.</p></div></footer>
+<script src="tablas.js"></script>
+<script src="motor.js"></script>
+<script src="herramientas.js"></script>
+<script src="codigo.js"></script>
+<script src="retos.js"></script>
+<script src="yacc.js"></script>
+<script src="teoria.js"></script>
+<script src="preguntas.js"></script>
+<script src="problemas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
